@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48" viewBox="0 0 240 48">
+<rect width="240" height="48" fill="#FFD60A"/>
+<path transform="translate(21 4) scale(2.5)" d="M10 1.5A6.7 6.7 0 1 0 14.5 10 6.1 6.1 0 0 1 10 1.5Z"/>
+<text x="70" y="34" font-family="system-ui,sans-serif" font-weight="1000" font-size="29" letter-spacing="-1">Dusk Dial</text>
+</svg>
