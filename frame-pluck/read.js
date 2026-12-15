@@ -31,8 +31,8 @@ canvas.onpointercancel=()=>start=null
 canvas.onpointermove=e=>{
  if(!start)return
  ctx.drawImage(frame,0,0)
- ctx.fillStyle='#24e6ce44'
- ctx.strokeStyle='#19ffd3'
+ ctx.fillStyle='#FFD60A44'
+ ctx.strokeStyle='#FFD60A'
  ctx.lineWidth=3
  ctx.fillRect(...area(e))
  ctx.strokeRect(...area(e))
@@ -61,7 +61,7 @@ canvas.onpointerup=async e=>{
   result.value=(await worker.recognize(crop)).data.text.trim()
   copy.disabled=!result.value
   say(result.value?'Check the text or drag again.':'No text found. Try a clearer frame.')
- }catch(err){console.error(err);say('Reading failed. Reopen Frame Copy to retry.')}
+ }catch(err){console.error(err);say('Reading failed. Reopen Frame Pluck to retry.')}
  finally{busy=result.disabled=false}
 }
 result.oninput=()=>copy.disabled=!result.value

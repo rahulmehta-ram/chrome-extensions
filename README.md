@@ -4,7 +4,7 @@ Download individual extensions for desktop Chrome. Each ZIP contains one extensi
 
 | Extension | What it does | Release | Download |
 | --- | --- | --- | --- |
-| [Frame Copy](frame-copy/) | Copy English text from paused videos using offline text recognition. No account or subscription required. | [v1.0.0](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/v1.0.0) | [![Download Frame Copy ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-copy-v1.0.0.zip) |
+| [Frame Pluck](frame-pluck/) | Copy English text from paused videos using offline text recognition. No account or subscription required. | [v1.0.1](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/frame-pluck-v1.0.1) | [![Download Frame Pluck ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.1.zip) |
 
 ## Install an extension
 
@@ -13,6 +13,6 @@ Download individual extensions for desktop Chrome. Each ZIP contains one extensi
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Open the Extensions menu and pin the extension to your toolbar.
 
-## Try Frame Copy
+## Try Frame Pluck
 
-Pause a video, click **Frame Copy**, and drag a box around the words in the preview. Review the result, then click **Copy text**.
+Pause a video, click **Frame Pluck**, and drag a box around the words in the preview. Review the result, then click **Copy text**.
