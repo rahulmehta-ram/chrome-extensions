@@ -30,6 +30,6 @@
   let pending=false;
   const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update()})}};
   new MutationObserver(schedule).observe(document.documentElement,{childList:true,characterData:true,subtree:true});
-  chrome.runtime.onMessage.addListener(msg=>{if(msg.type==='SPA_URL')schedule()});
+  window.addEventListener('popstate',schedule);
   update();
 })();

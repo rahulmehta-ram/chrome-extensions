@@ -1,33 +1,24 @@
-# Seller Slate 1.0.0
+# Seller Slate 1.1.0
 
-One Chrome extension for catalog lookup, product research and order reports. The black shopping bag contains three sales bars.
+No extension account, subscription or payment required. Disable v1.0.0, extract the new ZIP into a fresh folder and enable Developer mode at chrome://extensions. Click Load unpacked, select seller-slate and refresh open Meesho tabs.
 
-## Install
+## Using the extension
 
-1. Extract the ZIP. Disable the three separate extensions to avoid duplicate buttons, requests and charts. Keep the folder on your computer.
-2. Open chrome://extensions and enable Developer mode. Click Load unpacked and select the seller-slate folder containing manifest.json.
-3. Pin Seller Slate and refresh any open Meesho and supplier panel tabs.
-
-## Use
-
-- **Catalog** — Enter a numeric catalog ID, with or without the s- prefix. Alternatively open a catalog in the supplier inventory and click Find on Meesho. Results open in a separate tab.
-- **Research** — Choose a photo only if you want it sent to Meesho. On a regular Meesho page, click the yellow bag to use your SellerRadar account. Use SellerRadar credentials only. OneClickOMS handles registration, sign-in, account details, pricing and payments. Check the provider and any payment request independently. Live data depends on the provider, your account and subscription.
-- **Product pages** — Where the service supplies data, check prices, shipping, category, state, order estimates, quality, catalog information and ratings. The detail panel includes a review history chart, a CSV export and image downloads. Page layout changes can affect these integrations.
+- **Search** — Enter keywords or a catalog ID. Search by image uploads the selected photo to Meesho. On a supplier inventory catalog, use Find on Meesho. The supplier panel may require its own login.
+- **Research** — Open a Meesho product and select Research. Read current page refreshes the results. You can export reviews and save images available on the page. SellerRadar account services and private estimates such as daily orders and quality scores are removed.
 - **Orders** — Export an orders CSV in the supplier panel and choose it in Orders. The report uses Reason for Credit Entry, Order Status or Status. Delivered, Cancelled, RTO_COMPLETE, Lost and RTO_LOCKED are counted. Returned and Locked are also accepted. Total is the number of matched rows, not unique orders. Other statuses are excluded from the chart.
 - **Report details** — Optional amount, date and supplier columns show all-row value, monthly amounts and top suppliers while the popup is open. Date formats include day-month-year and year-month-day. Values are sums of supplied rows, not verified settlements. The raw file stays on your device. Only status counts are retained in extension storage. Clear removes them.
 
-## Privacy and permissions
+The extension uses Meesho site access, downloads and storage. It no longer requests cookies or web navigation access.
 
-The extension uses Meesho site access, web navigation for in-page changes, cookies for SellerRadar, downloads for review CSVs and product images, and local storage for report counts. SellerRadar session and account fields use its original Meesho-domain cookie names. Disable the separate extension to avoid conflicting sessions. OneClickOMS receives product IDs and, when you use account functions, the corresponding account or payment details. It is an external service. This build does not include the supplier script's remote promotion or Mixpanel tracking. No new backend or remote scripts were added.
+## Checks after installation
 
-## Sources and checks
+- [ ] Check the popup and icons at 16, 32, 48 and 128 px.
+- [ ] Try keyword, catalog, photo and supplier inventory searches.
+- [ ] Compare Research with two live product pages. Check review CSV and image downloads.
+- [ ] Import two reports, compare counts, check invalid headers and clear saved counts.
+- [ ] Check Chrome's extension errors. Tests used simulated pages and browser APIs. Verify live page selectors in content.js and inventory.js.
+
+## Credits
 
 Adapted from the supplied SellerRadar 1.8.1 by OneClickOMS, find-your-product-on-meesho 0.0.7 by github.com/slim-python, and Meesho Supplier Analytics 2.0. Independent combined build. No project-wide redistribution licenses were found for the three supplied extensions. Confirm rights before publishing. See libs for the MIT licenses for Chart.js 4.5.0 and Papa Parse 5.4.1.
-
-- [ ] Confirm the popup opens and inspect the 16, 32, 48 and 128 px icons.
-- [ ] Check direct catalog search, switching between inventory catalogs and opening a new search tab.
-- [ ] Check Meesho search, image upload, sign-in, product cards, direct product links, price and shipping breakdowns, review export, image downloads and logout. Check account status without making a payment.
-- [ ] Import two different reports in sequence, compare totals with the source, try a wrong header, reopen Orders and clear saved counts.
-- [ ] Check the extension error log after navigation. Test with non-sensitive samples first.
-
-The browser tests used simulated page layouts and API responses. No live credentials or payments were used. Check current Meesho selectors in inventory.js and content.js, and OneClickOMS service availability in background.js if a feature stops responding.

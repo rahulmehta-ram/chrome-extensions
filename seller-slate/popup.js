@@ -6,13 +6,16 @@ function show(view) {
     byId(button.dataset.view).hidden = !selected;
   }
   sessionStorage.setItem('view',view);
+  if(view==='radar') readPage();
 }
 for (const button of document.querySelectorAll('nav button')) button.onclick=()=>show(button.dataset.view);
-show(sessionStorage.getItem('view') || 'find');
+
 byId('lookup').onsubmit = event => {
   event.preventDefault();
-  const id=byId('catalog').value.replace(/^s-/i,'');
-  if (/^\d+$/.test(id)) chrome.tabs.create({url:'https://www.meesho.com/search?q=s-'+id});
+  const term=byId('catalog').value.trim();
+  if(!term)return;
+  const id=term.match(/^(?:s-)?(\d+)$/i);
+  chrome.tabs.create({url:'https://www.meesho.com/search?q='+encodeURIComponent(id?'s-'+id[1]:term)});
 };
 byId('photo').onchange=async function(){
   const file=this.files[0];
@@ -30,7 +33,7 @@ byId('photo').onchange=async function(){
     if(!path) throw Error();
     await chrome.tabs.create({url:'https://www.meesho.com/search?searchType=visual_search&searchIdentifier=visual_search&imageUrl='+encodeURIComponent(path)});
     status.textContent='Results opened.';
-  } catch {status.textContent='Upload failed. Try Search by Image on Meesho.'}
+  } catch {status.textContent='Upload failed. Try searching by product name instead.'}
   finally {this.value='';this.disabled=false;}
 };
 const keys=['DELIVERED','CANCELLED','RTO_COMPLETE','LOST','RTO_LOCKED'];
@@ -117,3 +120,43 @@ byId('fileInput').onchange=function(){
 };
 byId('clear').onclick=()=>{reset();chrome.storage.local.remove('orderSummary');statusNode.textContent='Summary cleared.'};
 chrome.storage.local.get('orderSummary').then(({orderSummary})=>{if(!revision&&orderSummary)render(orderSummary)});
+let current;
+async function readPage(){
+  byId('product').hidden=true;
+  byId('browse').hidden=false;
+  byId('feedback').textContent='';
+  byId('hint').textContent='Open a product on Meesho, then click Research to read its public details.';
+  try{
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    if(!/^https:\/\/(www\.)?meesho\.com\//.test(tab?.url||''))return;
+    current=await chrome.tabs.sendMessage(tab.id,{type:'slate:read'});
+    if(!current)return;
+    const {title,price,rating,count,id,sku,images,reviews}=current;
+    byId('browse').hidden=true;
+    byId('product').hidden=false;
+    byId('hint').textContent=title;
+    const facts=byId('facts');
+    facts.replaceChildren();
+    for(const [field,value] of Object.entries({'Price':price,'Rating':rating,'Review count':count,'Product ID':id,'SKU':sku})){
+      if(value==null||value==='')continue;
+      const key=document.createElement('dt'),val=document.createElement('dd');
+      key.textContent=field;val.textContent=value;facts.append(key,val);
+    }
+    byId('reviews').disabled=!reviews.length;
+    byId('images').disabled=!images.length;
+    byId('feedback').textContent=reviews.length+' reviews and '+images.length+' images found on this page.';
+  }catch{byId('hint').textContent='Refresh the Meesho product tab once, then reopen Research.'}
+}
+byId('refresh').onclick=readPage;
+byId('reviews').onclick=async()=>{
+  const csv=Papa.unparse([['Review Date','Review Rating','Review Author','Review Comment'],...current.reviews],{escapeFormulae:true});
+  try{
+    await chrome.downloads.download({url:'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv),filename:'meesho-reviews.csv'});
+    byId('feedback').textContent='Review download started.';
+  }catch{byId('feedback').textContent='Download failed. Check Chrome downloads.'}
+};
+byId('images').onclick=async()=>{
+  const results=await Promise.allSettled(current.images.map(url=>chrome.downloads.download({url,conflictAction:'uniquify'})));
+  byId('feedback').textContent=results.filter(r=>r.status==='fulfilled').length+' image downloads started.';
+};
+show(sessionStorage.getItem('view') || 'find');

@@ -38,3 +38,11 @@ summary{font-weight:850;cursor:pointer;min-height:36px;padding:8px 0}
 #extra{padding:8px;border:var(--line);margin-bottom:12px}
 #extra div{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:4px}
 #extra div:nth-child(odd){background:var(--sun)}
+[hidden]{display:none!important}
+#facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;padding:12px;border:var(--line);box-shadow:var(--shadow)}
+#facts:empty{display:none}
+dd{margin:0;font-weight:850;text-align:right;overflow-wrap:anywhere}
+#hint{max-height:72px;overflow:auto;font-size:14px}
+#feedback{display:block;margin:16px 0}
+#refresh{background:var(--pop);width:100%}
+button:disabled{background:var(--paper);box-shadow:none;cursor:default;transform:none;color:#595959}

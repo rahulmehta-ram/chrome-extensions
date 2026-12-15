@@ -1,17 +1,55 @@
 {
-  "manifest_version":3,
-  "name":"Seller Slate",
-  "short_name":"Seller Slate",
-  "version":"1.0.0",
-  "description":"Find Meesho catalogs, research products with SellerRadar and chart order reports locally.",
-  "icons":{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
-  "permissions":["webNavigation","downloads","cookies","storage"],
-  "host_permissions":["https://www.meesho.com/*","https://meesho.com/*","https://supplier.meesho.com/*"],
-  "action":{"default_popup":"popup.html","default_title":"Seller Slate — Meesho tools","default_icon":{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png"}},
-  "background":{"service_worker":"background.js"},
-  "web_accessible_resources":[{"resources":["img/icon256.png"],"matches":["https://www.meesho.com/*","https://meesho.com/*"]}],
-  "content_scripts":[
-    {"matches":["https://www.meesho.com/*","https://meesho.com/*"],"js":["content.js"],"css":["css/common.css"],"run_at":"document_end"},
-    {"matches":["https://supplier.meesho.com/panel/*"],"js":["inventory.js"],"css":["css/inventory.css"],"run_at":"document_end"}
+  "manifest_version": 3,
+  "name": "Seller Slate",
+  "short_name": "Seller Slate",
+  "version": "1.1.0",
+  "description": "Search Meesho by catalog ID, keyword or photo, inspect public product details and chart order CSVs. No extension account needed.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "downloads",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.meesho.com/*",
+    "https://meesho.com/*",
+    "https://supplier.meesho.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Seller Slate \u2014 Meesho tools",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.meesho.com/*",
+        "https://meesho.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://supplier.meesho.com/panel/*"
+      ],
+      "js": [
+        "inventory.js"
+      ],
+      "css": [
+        "css/inventory.css"
+      ],
+      "run_at": "document_end"
+    }
   ]
 }

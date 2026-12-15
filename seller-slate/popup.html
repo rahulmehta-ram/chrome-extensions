@@ -2,21 +2,26 @@
 <html lang="en"><head><meta charset="utf-8"><title>Seller Slate</title>
 <link rel="stylesheet" href="neubrutalism.css"></head><body>
 <header><img src="icons/48.png" width="40" height="40" alt=""><h1>Seller Slate</h1><b>MEESHO</b></header>
-<nav aria-label="Tools"><button data-view="find">Catalog</button><button data-view="radar">Research</button><button data-view="orders">Orders</button></nav>
+<nav aria-label="Tools"><button data-view="find">Search</button><button data-view="radar">Research</button><button data-view="orders">Orders</button></nav>
 <main>
 <section id="find">
-<h2>Find your listing</h2>
-<p>Enter the catalog ID from your supplier inventory to open the public search results.</p>
-<form id="lookup"><label for="catalog">Catalog ID</label><div class="pair"><input id="catalog" placeholder="e.g. 12345678" required pattern="(?:[sS]-)?[0-9]+" maxlength="32" title="Use digits or s- followed by digits"><button>Find</button></div></form>
+<h2>Find a product</h2>
+<p>Search Meesho by name, catalog ID or photo. No Seller Slate account needed.</p>
+<form id="lookup"><label for="catalog">Product or catalog ID</label><div class="pair"><input id="catalog" placeholder="Cotton saree or 12345678" required maxlength="160"><button>Find</button></div></form>
+<label class="upload" for="photo">Search by image<input id="photo" type="file" accept="image/*"></label>
+<small>Choosing a photo uploads it to Meesho.</small><div id="photoStatus" role="status"></div>
 <aside><strong>Already in inventory?</strong><p>Open a catalog and click <b>Find on Meesho</b> below its category.</p><a href="https://supplier.meesho.com/" target="_blank" rel="noopener">Open supplier panel</a></aside>
 </section>
 <section id="radar" hidden>
 <h2>Product research</h2>
-<p>Open a Meesho listing to see order estimates, pricing, shipping and ratings. Export reviews or save product images from the page.</p>
-<a class="solid" href="https://www.meesho.com/" target="_blank" rel="noopener">Explore Meesho</a>
-<label class="upload" for="photo">Search by image<input id="photo" type="file" accept="image/*"></label>
-<small>Choosing a photo uploads it to Meesho.</small><div id="photoStatus" role="status"></div>
-<aside><strong>SellerRadar by OneClickOMS</strong><p>Click the yellow bag on Meesho to sign in or manage a plan. Live insights may require a subscription.</p></aside>
+<p id="hint" role="status">Checking the current tab…</p>
+<a class="solid" id="browse" href="https://www.meesho.com/" target="_blank" rel="noopener">Open Meesho</a>
+<div id="product" hidden>
+<dl id="facts"></dl>
+<div class="pair"><button id="reviews">Export reviews</button><button id="images">Save images</button></div>
+<small id="feedback" role="status"></small>
+</div>
+<button id="refresh">Read current page</button>
 </section>
 <section id="orders" hidden>
 <h2>Order breakdown</h2>
