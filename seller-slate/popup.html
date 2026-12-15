@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Seller Slate</title>
+<link rel="stylesheet" href="neubrutalism.css"></head><body>
+<header><img src="icons/48.png" width="40" height="40" alt=""><h1>Seller Slate</h1><b>MEESHO</b></header>
+<nav aria-label="Tools"><button data-view="find">Catalog</button><button data-view="radar">Research</button><button data-view="orders">Orders</button></nav>
+<main>
+<section id="find">
+<h2>Find your listing</h2>
+<p>Enter the catalog ID from your supplier inventory to open the public search results.</p>
+<form id="lookup"><label for="catalog">Catalog ID</label><div class="pair"><input id="catalog" placeholder="e.g. 12345678" required pattern="(?:[sS]-)?[0-9]+" maxlength="32" title="Use digits or s- followed by digits"><button>Find</button></div></form>
+<aside><strong>Already in inventory?</strong><p>Open a catalog and click <b>Find on Meesho</b> below its category.</p><a href="https://supplier.meesho.com/" target="_blank" rel="noopener">Open supplier panel</a></aside>
+</section>
+<section id="radar" hidden>
+<h2>Product research</h2>
+<p>Open a Meesho listing to see order estimates, pricing, shipping and ratings. Export reviews or save product images from the page.</p>
+<a class="solid" href="https://www.meesho.com/" target="_blank" rel="noopener">Explore Meesho</a>
+<label class="upload" for="photo">Search by image<input id="photo" type="file" accept="image/*"></label>
+<small>Choosing a photo uploads it to Meesho.</small><div id="photoStatus" role="status"></div>
+<aside><strong>SellerRadar by OneClickOMS</strong><p>Click the yellow bag on Meesho to sign in or manage a plan. Live insights may require a subscription.</p></aside>
+</section>
+<section id="orders" hidden>
+<h2>Order breakdown</h2>
+<p>Choose a CSV with “Reason for Credit Entry” or “Order Status”.</p>
+<label class="upload" for="fileInput">Choose orders CSV<input type="file" id="fileInput" accept=".csv,text/csv"></label>
+<div id="status" role="status">Processed locally. Your file stays on this device.</div>
+<div id="results" hidden><canvas id="ordersChart" width="360" height="158" role="img"></canvas><div class="pair"><b id="total"></b><button id="clear">Clear</button></div><details id="summary" hidden><summary>Report details</summary><div id="extra"></div></details></div>
+<a class="youtube-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=Yr-9fugq07Y">Watch the report tutorial</a>
+</section></main>
+<script src="libs/chart.min.js"></script><script src="libs/papaparse.min.js"></script><script src="popup.js"></script></body></html>

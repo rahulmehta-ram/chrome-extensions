@@ -1,0 +1,5 @@
+.find-on-meesho-btn-container{margin:12px 0;display:block;clear:both}
+.find-on-meesho-btn-container .find-on-meesho-btn{display:inline-flex;align-items:center;min-height:36px;color:#000!important;background:#ffd60a;border:3px solid #000;border-radius:2px;padding:6px 12px;font:850 14px system-ui;box-shadow:4px 4px #000;text-decoration:none}
+.find-on-meesho-btn-container .find-on-meesho-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px #000}
+.find-on-meesho-btn-container .find-on-meesho-btn:active{transform:translate(4px,4px);box-shadow:none}
+.find-on-meesho-btn-container .find-on-meesho-btn:focus-visible{outline:3px solid #000;outline-offset:4px}

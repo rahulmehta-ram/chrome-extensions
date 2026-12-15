@@ -1,0 +1,54 @@
+#SellerRadar {
+  position: relative;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tooltip hidden by default */
+#SellerRadar::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 120%; /* adjust distance above button */
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-in-out;
+  z-index: 1000;
+}
+
+/* Show on hover or focus */
+#SellerRadar:hover::after,
+#SellerRadar:focus::after {
+  opacity: 1;
+}
+#SellerRadar,#sr-image-search-tab,#mm-wrap .icon-btn,.slate-download,.my-custom-div[data-sr-pid],.slate-report,#mm-wrap .chip,#mm-wrap .card{
+  border:3px solid #000!important;border-radius:2px!important;box-shadow:4px 4px 0 #000!important;
+  background:#ffd60a!important;color:#000!important;font-family:system-ui,sans-serif!important;
+}
+#SellerRadar img{border-radius:0!important;width:90%!important;height:90%!important}
+#sr-image-search-tab,.slate-download,#mm-wrap .icon-btn{min-height:36px!important;min-width:36px!important;font-weight:850!important}
+#sr-image-search-tab{padding:4px 8px!important;background:#ff6b9d!important}
+#sr-image-search-tab :is(svg,span),#mm-wrap :is(b,span,.grid-two>div),.my-custom-div[data-sr-pid] div{color:#000!important}
+#mm-wrap .reviews-head{flex-wrap:wrap}
+.my-custom-div[data-sr-pid],.slate-report,#mm-wrap .card{background:#fffbea!important}
+.my-custom-div[data-sr-pid]{height:auto!important;row-gap:3px!important}
+#mm-wrap .chip.c1,#mm-wrap .chip.c2{background:#ff6b9d!important}
+#mm-wrap .chips,#mm-wrap .cards-track{padding-bottom:8px}
+#mm-wrap .section{border-bottom:3px solid black}
+:is(#sr-image-search-tab,.slate-download,#mm-wrap .icon-btn):hover{transform:translate(-2px,-2px);box-shadow:6px 6px #000!important}
+:is(#sr-image-search-tab,.slate-download,#mm-wrap .icon-btn):active{transform:translate(4px,4px);box-shadow:none!important}
+:is(#sr-image-search-tab,.slate-download,#mm-wrap .icon-btn,#SellerRadar):focus-visible{outline:3px solid black;outline-offset:5px}

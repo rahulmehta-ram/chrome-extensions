@@ -1,0 +1,40 @@
+:root{--paper:#fffbea;--sun:#ffd60a;--pop:#ff6b9d;--line:3px solid #000;--shadow:4px 4px 0 #000;color:#000;background:var(--paper);font:550 14px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;width:408px}
+header,nav,.pair{display:flex;align-items:center;gap:12px}
+header{padding:12px 20px;border-bottom:var(--line);background:var(--sun)}
+header b{margin-left:auto;padding:4px 8px;border:var(--line);background:var(--pop);font-size:11px;letter-spacing:1px}
+h1,h2{font-weight:1000;letter-spacing:-1px;margin:0;line-height:1.15}
+h1{font-size:29px}h2{font-size:23px}
+nav{margin:16px 24px 0 20px;gap:10px}
+nav button{flex:1;background:var(--paper);padding:6px}
+nav button[aria-pressed=true]{background:var(--pop)}
+main{padding:24px 24px 24px 20px}
+p{margin:8px 0 16px}
+a{color:#000;font-weight:800;text-underline-offset:3px}
+label{display:block;font-weight:850;margin-bottom:6px}
+button,input,.upload,.solid,aside{border:var(--line);border-radius:2px;box-shadow:var(--shadow);font:800 14px system-ui;color:black;padding:9px 16px;background:var(--sun);min-height:40px}
+button,.solid,.upload{cursor:pointer;text-align:center}
+.solid,.upload{display:block;position:relative;text-decoration:none;margin:12px 0}
+.upload{background:var(--pop)}
+input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#catalog{flex:1;min-width:0;background:var(--paper);font-size:16px;padding:9px}
+aside{margin-top:20px;padding:16px;background:var(--paper);font:inherit}
+aside strong{font-weight:950}
+aside p{margin:4px 0 8px}
+aside p:last-child{margin-bottom:0}
+button:hover,.solid:hover,.upload:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 black}
+button:active,.solid:active,.upload:active{transform:translate(4px,4px);box-shadow:none}
+:focus-visible,.upload:focus-within{outline:3px solid black;outline-offset:4px}
+small,[role=status],.youtube-link{font-size:12px;overflow-wrap:anywhere}
+#results .pair{justify-content:space-between;margin:8px 0}
+#clear{min-height:36px;padding:4px 12px}
+.youtube-link{display:inline-block;margin-top:12px}
+a[target="_blank"]::after,#lookup button::after{content:"";display:inline-block;width:12px;height:12px;margin-left:6px;background:center/contain no-repeat url("icons/open.svg")}
+#orders p{margin-bottom:8px}
+#orders .upload {margin:8px 0 12px}
+#orders .youtube-link{margin-top:4px}
+summary{font-weight:850;cursor:pointer;min-height:36px;padding:8px 0}
+#extra{padding:8px;border:var(--line);margin-bottom:12px}
+#extra div{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:4px}
+#extra div:nth-child(odd){background:var(--sun)}
