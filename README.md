@@ -2,7 +2,7 @@
 
 Copy English text from a paused video in desktop Chrome. Recognition runs on your device. No account, subscription, or external OCR service is required.
 
-[Download Frame Copy v1.0.0](https://github.com/rahulmehta-ram/frame-copy/releases/download/v1.0.0/Frame-Copy-v1.0.0.zip)
+[Download Frame Copy v1.0.0](https://github.com/rahulmehta-ram/frame-copy/archive/refs/tags/v1.0.0.zip)
 
 ## Install
 
