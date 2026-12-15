@@ -1,0 +1,75 @@
+/* Scroll Stencil • extension pages only. Do not apply to captured documents. */
+:root {
+  --ink:#000; --paper:#fffbea; --sun:#ffd60a; --pop:#ff6b9d;
+  --edge:3px solid #000; --block:4px 4px 0 #000;
+  --type:system-ui, sans-serif;
+}
+html body, body #app, body #app .popup-page, body .main, body .image-list-page {
+  background-color:var(--paper)!important; color:var(--ink)!important;
+  font-family:var(--type)!important;
+}
+body.dark-mode { --paper:#242424; --ink:#fffbea; }
+body :is(h1,h2,h3,.section-title,.logo-text,.shortcut-title,.top-title,.capturing-title,.title) {
+  color:var(--ink)!important; font:900 18px/1.25 var(--type)!important;
+}
+body :is(.section-content,.section-option,.ant-radio-wrapper,.ant-checkbox-wrapper,.tips,.content,.label,.timer,.tip) {
+  color:var(--ink)!important; font-family:var(--type)!important;
+}
+body :is(.ant-modal-content,.ant-modal-header,.ant-message-notice-content,.ant-dropdown-menu,.ant-select-dropdown,.ant-tooltip-inner,.ant-popover-inner,.center-block,.popup .center-block,.image-item,.connect-panel,.save-panel .panel,.options-container .section,#dropZone,.video-item,.guide-content) {
+  color:var(--ink)!important; background-color:var(--paper)!important;
+  border:var(--edge)!important; border-radius:2px!important; box-shadow:var(--block)!important;
+}
+body :is(.top,.logo-area,.top-title,.ant-modal-header,.tool-panel,.editor .toolbar,.bottom-bar) {
+  background:var(--sun)!important; color:#000!important; border-bottom:var(--edge)!important;
+}
+body :is(.logo-area,.top,.logo-bar,.panel-logo-area) .logo,body>.logo {
+  background:transparent url(icons/mark.svg) no-repeat center / contain!important;
+}
+body :is(.logo-area,.top) .logo-text { color:#000!important; }
+body :is(input[type=text],input[type=search],input[type=email],textarea,.ant-select-single .ant-select-selector,.ant-input-number) {
+  border:var(--edge)!important; border-radius:2px!important; background:var(--paper)!important;
+  color:var(--ink)!important; font:600 14px var(--type)!important; min-height:36px;
+  box-shadow:var(--block)!important; box-sizing:border-box;
+}
+body :is(.ant-switch-checked,.ant-checkbox-checked .ant-checkbox-inner,.ant-radio-inner:after) {background:#000!important}
+body :is(.ant-btn:not(.ant-btn-icon-only),.btn:not(.icon),.copy-btn,.tool-action-btn,.send-btn,.action-btn,.delete-all,.recording-action-btn,.main-capture-action .action-item,#btn,#restart-browser),
+#app .popup-page :is(.action-container .action-item,.footer .action,.footer .upload-field,#stop-entire-capture) {
+  box-sizing:border-box!important; border:var(--edge)!important; border-radius:2px!important;
+  background-color:var(--sun)!important; color:#000!important; box-shadow:var(--block)!important;
+  font:800 14px/1.2 var(--type)!important; min-height:36px; cursor:pointer;
+}
+body :is(.ant-btn-default,.btn.cancel,.delete-all,.border-btn,.copy-btn),
+#app .popup-page .footer :is(.action,.upload-field) {background:var(--pop)!important}
+body :is(.ant-btn,.btn,.copy-btn,.tool-action-btn,.send-btn,.action-btn,.delete-all,.recording-action-btn,.action-item,#btn,#restart-browser,.footer .action,.upload-field,#stop-entire-capture):not(:disabled,.disable):hover {
+  transform:translate(-2px,-2px)!important; box-shadow:6px 6px 0 #000!important;
+}
+body :is(.ant-btn,.btn,.copy-btn,.tool-action-btn,.send-btn,.action-btn,.delete-all,.recording-action-btn,.action-item,#btn,#restart-browser,.footer .action,.upload-field,#stop-entire-capture):not(:disabled,.disable):active {
+  transform:translate(4px,4px)!important; box-shadow:none!important;
+}
+body :focus-visible {outline:3px solid var(--ink)!important;outline-offset:5px}
+.stencil-popup {width:352px}
+.stencil-brand {display:flex;gap:8px;align-items:center;padding:12px 16px;background:var(--sun);color:#000;border-bottom:var(--edge);font:1000 26px/36px var(--type);letter-spacing:-1px}
+#app .popup-page {width:100%!important;box-sizing:border-box;padding:16px 20px 20px 16px!important}
+#app .popup-page .action-container {gap:12px!important}
+#app .popup-page .action-container .action-item {height:52px!important;background:var(--paper)!important}
+#app .popup-page .action-container #entire {background:var(--sun)!important}
+#app .popup-page .action-container .action-item .icon {filter:brightness(0); flex:none}
+#app .popup-page .action-container .action-item .tip {font:850 15px var(--type)!important; color:#000!important}
+#app .popup-page .action-container .action-item .short-cut-tip {color:#000!important;font:700 10px var(--type);margin-left:auto}
+#app .popup-page .footer {display:grid!important;gap:12px;margin-top:16px!important}
+#app .popup-page .footer .option-field {gap:12px}
+#app .popup-page .footer .sep_line {display:none}
+#app .popup-page .footer :is(.action,.upload-field),#app #stop-entire-capture {display:flex;align-items:center;justify-content:center;flex:1;padding:8px!important}
+#app .popup-page .footer .option-field .action {background:var(--paper)!important}
+#app .popup-page .capturing-view .progress-bar {background:var(--paper);border:var(--edge);border-radius:0}
+#app .popup-page .capturing-view .progress-bar .progress-bar-inner {background:var(--sun)}
+#app .popup-page .capturing-view .progress-bar .progress-percentage {color:#000;font-weight:900}
+#app .popup-page .popup .center-block {padding:24px 16px!important}
+body .options-container .section {padding:16px;margin-bottom:24px}
+body .image-list-page .inner-container {background:var(--paper)}
+body #dropZone {color:#000!important;background-color:#fffbea!important}
+body .ant-tooltip-inner {color:var(--ink)!important}
+body #app .popup-page .action-container .action-item:not(#entire) {background:#fffbea!important}
+body #app .popup-page .footer {grid-template-columns:1fr;justify-items:stretch;width:100%}
+body #app#app .popup-page .footer .upload-field {background:#ff6b9d!important}
+body #app#app .popup-page .footer .option-field .action {background:#fffbea!important}

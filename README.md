@@ -5,6 +5,7 @@ Download individual extensions for desktop Chrome. Each ZIP contains one extensi
 | Extension | What it does | Release | Download |
 | --- | --- | --- | --- |
 | [Frame Pluck](frame-pluck/) | Copy English text from paused videos using offline text recognition. No account or subscription required. | [v1.0.1](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/frame-pluck-v1.0.1) | [![Download Frame Pluck ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.1.zip) |
+| [Scroll Stencil](scroll-stencil/CHECKLIST.md) | Capture a scrolling page, selected area, visible tab or window and annotate the result. | [v2.0.5](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/scroll-stencil-v2.0.5) | [![Download Scroll Stencil ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/scroll-stencil-v2.0.5.zip) |
 
 ## Install an extension
 
@@ -16,3 +17,9 @@ Download individual extensions for desktop Chrome. Each ZIP contains one extensi
 ## Try Frame Pluck
 
 Pause a video, click **Frame Pluck**, and drag a box around the words in the preview. Review the result, then click **Copy text**.
+
+## Scroll Stencil
+
+Extract the ZIP into its own folder. Select that folder in **Load unpacked**. Review the [permissions and test checklist](scroll-stencil/CHECKLIST.md) before use. This extension requests access to all sites and desktop capture. The popup was tested with simulated browser APIs. Live capture remains unverified.
+
+This is a visual revision of Scrolling screenshot tool & screen capture. The original package included no project-wide license granting redistribution. Third-party rights remain with their respective owners.
