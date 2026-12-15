@@ -1,0 +1,1 @@
+Includes Tesseract.js, Tesseract.js-core and English trained data (Apache 2.0). https://github.com/naptha/tesseract.js and https://github.com/tesseract-ocr/tessdata_fast
