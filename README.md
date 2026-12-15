@@ -4,8 +4,8 @@ Download individual extensions for desktop Chrome. Each ZIP contains one extensi
 
 | Extension | What it does | Release | Download |
 | --- | --- | --- | --- |
-| [Frame Pluck](frame-pluck/) | Copy English text from paused videos using offline text recognition. No account or subscription required. | [v1.0.1](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/frame-pluck-v1.0.1) | [![Download Frame Pluck ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.1.zip) |
-| [Scroll Stencil](scroll-stencil/CHECKLIST.md) | Capture a scrolling page, selected area, visible tab or window and annotate the result. | [v2.0.5](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/scroll-stencil-v2.0.5) | [![Download Scroll Stencil ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/scroll-stencil-v2.0.5.zip) |
+| [Frame Pluck](frame-pluck/) | Copy English text from paused videos using offline text recognition. No account or subscription required. | [v1.0.2](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/frame-pluck-v1.0.2) | [![Download Frame Pluck ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.2.zip) |
+| [Scroll Stencil](scroll-stencil/CHECKLIST.md) | Capture a scrolling page, selected area, visible tab or window and annotate the result. | [v2.0.6](https://github.com/rahulmehta-ram/chrome-extensions/releases/tag/scroll-stencil-v2.0.6) | [![Download Scroll Stencil ZIP](https://img.shields.io/badge/Download-ZIP-087163?style=for-the-badge)](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/scroll-stencil-v2.0.6.zip) |
 
 ## Install an extension
 

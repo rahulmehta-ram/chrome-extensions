@@ -2,7 +2,7 @@
 
 Copy English text from a paused video in desktop Chrome. Recognition runs on your device. No account, subscription, or external OCR service is required.
 
-[Download Frame Pluck v1.0.1](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.1.zip)
+[Download Frame Pluck v1.0.2](https://raw.githubusercontent.com/rahulmehta-ram/chrome-extensions/main/downloads/frame-pluck-v1.0.2.zip)
 
 ## Install
 
@@ -20,6 +20,10 @@ The extension captures the visible tab when opened and writes text to the clipbo
 ## License
 
 Apache 2.0. See LICENSE.txt and NOTICE.txt for bundled OCR software and model credits.
+
+## Version 1.0.2
+
+Loads the original OCR engine from a bundled WebAssembly file so recognition works with the existing security policy.
 
 ## Version 1.0.1
 

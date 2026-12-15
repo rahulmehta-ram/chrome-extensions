@@ -57,7 +57,7 @@ canvas.onpointerup=async e=>{
   c.drawImage(frame,x,y,w,h,12,12,w*scale,h*scale)
   worker ||= await Tesseract.createWorker('eng',1,{
    workerPath:url('worker.min.js'),workerBlobURL:false,
-   corePath:url('tesseract-core-lstm.wasm.js'),langPath:url(''),cacheMethod:'none'})
+   corePath:url('tesseract-core-lstm.js'),langPath:url(''),cacheMethod:'none'})
   result.value=(await worker.recognize(crop)).data.text.trim()
   copy.disabled=!result.value
   say(result.value?'Check the text or drag again.':'No text found. Try a clearer frame.')

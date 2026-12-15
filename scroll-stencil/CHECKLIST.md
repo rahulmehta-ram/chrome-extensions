@@ -1,6 +1,6 @@
-# Scroll Stencil • 2.0.5
+# Scroll Stencil • 2.0.6
 
-Previously Scrolling screenshot tool & screen capture. The page outline and downward arrow represent scrolling capture. The original version number is retained. This is an unpacked visual revision, independent of the original publisher.
+Previously Scrolling screenshot tool & screen capture. The page outline and downward arrow represent scrolling capture. Version 2.0.6 updates the loading logo and handles unavailable tabs and receivers. It removes the unsupported container manifest key. This is an unpacked visual revision, independent of the original publisher.
 
 ## Listing draft
 
