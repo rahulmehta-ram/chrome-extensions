@@ -1,7 +1,19 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Media Crate</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Media Crate</title>
 <link rel="stylesheet" href="neubrutalism.css">
-<body class="popup"><header><img src="32.png" alt="">Media Crate</header>
-<main><button id="start">Find product photos</button>
-<p>Keep the product in view. For blocked images, this also crops the visible screen. Crops may include overlays.</p>
-<button id="local">Open local files</button><p role="status" id="error"></p></main>
-<script src="launch.js"></script></body></html>
+<header><img src="32.png" alt="">Media Crate <small>3.0</small></header>
+<main>
+<h1 id="title">Finding product photos…</h1>
+<p id="hosts"></p>
+<button id="download" disabled>Download all photos</button>
+<div class="row"><button id="preview" disabled>Preview &amp; select</button><button id="retry">Rescan</button></div>
+<p role="status" id="status">Checking the open page…</p>
+<section id="grid"></section>
+<button id="more">Missing photos? Scan more images</button>
+<details><summary>Local files &amp; ZIP settings</summary>
+<label>File prefix <input id="prefix" maxlength="44" value="product"></label>
+<label><input type="checkbox" id="jpeg"> Convert images to JPEG</label>
+<p>Pack local photos, videos or saved Chrome pages separately.</p>
+<input id="local" type="file" multiple accept="image/*,video/*,.mhtml,.mht">
+<button id="pack">Save local ZIP</button></details>
+</main><script type="module" src="launch.js"></script></html>

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Media Crate",
   "short_name": "Media Crate",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Find product galleries and download photos directly from their image hosts. Local ZIP creation. No account or backend.",
   "permissions": ["activeTab","scripting"],
   "optional_host_permissions": ["https://*/*"],

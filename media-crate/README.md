@@ -1,26 +1,23 @@
-# Media Crate 2.1.0
+# Media Crate 3.0.0
 
-Independent MIT-licensed Chrome extension. No account, payment, analytics or third-party processing service.
+Free MIT-licensed Chrome extension. Download product image files from the current page in a toolbar popup. No screenshots, new tabs, account, subscription or processing server.
 
-## Save one product gallery
+## Install and use
 
-1. Extract the ZIP. Enable Developer mode at chrome://extensions, disable the previous version and load the new media-crate folder with Load unpacked.
-2. Open one product, choose the color or style, and let the gallery load. Click the extension and choose Find product photos.
-3. Review the listed image hosts. Click Download product ZIP and approve those hosts if you trust them. This action downloads all detected gallery photo candidates. Local checkboxes affect only Save local ZIP.
-4. Check the final count. If the store loads extra photos only after interaction, open its gallery or scroll through it and scan again. When no gallery is detected, choose local images manually.
+Disable earlier versions. Extract the ZIP, enable Developer mode at chrome://extensions and Load unpacked from the media-crate folder. Choose a product and variant. Click Media Crate, review the displayed hosts and choose Download all photos. Approve site access if prompted. Keep the popup open until the ZIP is requested.
 
-The detector looks at the current Product schema, gallery regions, open shadow roots, lazy image attributes, responsive sizes, high-resolution links, visible CSS backgrounds and selected Amazon gallery metadata. It tries higher-ranked sources first and falls back to another listed size on failure. Byte-identical downloads are removed. Metadata can be incomplete, stale or shared by several variants. The count before download is a candidate count. Site layouts, protected media and content hidden until interaction can cause missing or unrelated photos. No guarantee of original resolution. Up to 100 candidate groups with five sources each, 32 MiB per file and 256 MiB per ZIP.
+Preview & select downloads the detected candidates into memory so you can uncheck photos before saving. Missing photos? Scan more images broadens detection to other page images and requires manual selection. If a gallery loads only after interaction, open it on the site first and rescan. Rescan returns to product mode.
 
-## Network and privacy
+The default preserves the downloaded bytes. Optional JPEG conversion flattens transparency on white and saves still images. Local files & ZIP settings can separately pack local files and supported attachments from saved Chrome MHTML pages. Local imports use a file picker. The former workspace tab, drop zone, screenshot crops and link-list export are removed.
 
-activeTab and scripting allow a user-triggered scan. Scanning issues no remote image requests. The extension can take local screen crops of visible images that cannot be read directly. Crops may contain overlays or other information. Review before sharing. The optional HTTPS host permission allows Chrome to prompt for the specific source hosts listed for the product. These permissions may remain until revoked under extension site access. URLs are supplied by the page and host ownership cannot be verified automatically. Decline unexpected hosts.
+## Permissions and limits
 
-Only Download product ZIP requests remote image files. The selected hosts see your IP and requested URL, which may include tokens. Requests omit credentials and referrer, reject redirects and accept supported raster image types only. The ZIP is assembled locally. No remote video download. Exported link lists may contain private URLs.
+activeTab and scripting read the current page when you open the popup. No image requests occur until you choose Download or Preview. The optional HTTPS permission lets the popup request access to the listed hosts. Chrome can retain this access until revoked in extension settings. A page can supply third-party URLs. Decline unexpected hosts. Image hosts receive your IP and the requested URL. Requests omit cookies and referrer, and reject redirects.
 
-## Local mode
+The scanner examines product metadata, galleries, responsive sizes, open shadow roots and zoom attributes. It ranks alternate sizes and tries fallbacks. It cannot guarantee complete or product-only results on every site. Protected, signed, dynamically loaded, non-HTTPS and frame-only images may be missing. Some sites return thumbnails. Limits are 100 groups, six alternatives per group, 32 MiB per image and 256 MiB per ZIP. Byte-identical files are removed from gallery downloads.
 
-Use Open local files or skip the direct download button. Add images, videos, a folder or a saved .mhtml page. Import reads supported embedded media only, without executing page HTML. Use a saved page under 128 MiB. The local collection holds 500 items or 256 MiB. Screen crops reflect display resolution. Save local ZIP preserves imported bytes by default. JPEG conversion flattens transparency and saves still frames. Clear crate or close the results tab to discard in-memory data.
+## Verification and references
 
-## Verification
+Saved FYE and Monster Pet Supplies HTML from [extruct](https://github.com/scrapinghub/extruct/tree/master/tests/samples) each yielded two product image groups. Chromium tests used simulated Chrome APIs and image responses for permission denial, preview, full ZIP, single selection and wider search. Live stores and Chrome installation need verification.
 
-Chromium fixtures with simulated extension APIs and image endpoints covered product selection, recommendation exclusion, shadow DOM, a failed size with fallback, duplicates, local crops, saved page import and ZIP integrity. Real store layouts, Chrome permission prompts and installation still need live verification. Test on a product with a known number of angles, check each angle and variant, deny site access and verify that local export still works.
+The independent implementation was informed by [PactInteractive Image Downloader](https://github.com/PactInteractive/image-downloader) and [Amazon Product Image Download](https://github.com/aotr/amazon-product-image-download). No third-party extension code or runtime dependencies are bundled.

@@ -1,14 +1,20 @@
 // This function runs in the source tab's isolated world, without external dependencies.
-export function readImages(){
-  const images=[], crops=[], seen=new Set();
-  let length=0, skipped=0;
-  const width=innerWidth,height=innerHeight;
+export async function readImages(broad=false){
+  // Let a product page finish mounting its gallery, with a firm deadline.
+  await new Promise(resolve=>{
+    let idle;
+    const stop=()=>{observer.disconnect();clearTimeout(idle);clearTimeout(limit);resolve()};
+    const observer=new MutationObserver(()=>{clearTimeout(idle);idle=setTimeout(stop,220)});
+    const limit=setTimeout(stop,1200);
+    observer.observe(document,{childList:true,subtree:true});
+    idle=setTimeout(stop,300);
+  });
   // Favor product regions over navigation, tracking pixels and recommendations.
-  const products=new Set(), refs=new Set(), groups=[];
+  const refs=new Set(), groups=[];
   const excluded='header,footer,nav,[class*="recommend" i],[id*="recommend" i],[class*="related" i],[class*="similar" i],[class*="review" i],[class*="sponsor" i],[class*="advert" i],[class*="swatch" i],[class*="product-card" i],[class*="productcard" i],[class*="recently" i],[class*="cross-sell" i],[class*="upsell" i],[data-testid*="recommend" i]';
-  const gallery='#imageBlock,#altImages,#main-image-container,#landingImage,#imgTagWrapperId,[class*="product-gallery" i],[class*="product__media" i],[class*="product-media" i],[class*="image-grid" i],[class*="product-image" i],[class*="listing-image" i],[data-testid*="listing-image" i],[data-testid*="product-image" i],[id*="product-gallery" i],media-gallery,[data-product-media],.productView-images,[id*="imagegallery" i]';
+  const gallery='#imageBlockContainer,#ebooksImageBlockContainer,#imageBlock,#thumbnails,.product-thumbnails,.productView-thumbnail,.product-single__photos,.woocommerce-product-gallery,.pdp-image-container,.product__photos,.product__images,[class*="productimage" i],[class*="product_photo" i],[class*="product-slider" i],[class*="imagegrid" i],[class*="pdp-gallery" i],[class*="media-gallery" i],[data-gallery],#altImages,#main-image-container,#landingImage,#imgTagWrapperId,[class*="product-gallery" i],[class*="product__media" i],[class*="product-media" i],[class*="image-grid" i],[class*="product-image" i],[class*="listing-image" i],[data-testid*="listing-image" i],[data-testid*="product-image" i],[id*="product-gallery" i],media-gallery,[data-product-media],.productView-images,[id*="imagegallery" i]';
   function absolute(raw){
-    if(typeof raw!=='string'||!raw.trim()||raw.length>4096)return;
+    if(typeof raw!=='string'||!raw.trim()||/^(null|undefined|about:blank|#|data:|blob:)/i.test(raw.trim())||raw.length>4096)return;
     try{
       const url=new URL(raw,document.baseURI);
       if(/^https?:$/.test(url.protocol)&&!url.username&&!url.password){
@@ -18,19 +24,31 @@ export function readImages(){
   }
   const identity=raw=>{
     const u=new URL(raw);
-    for(const k of ['width','height','w','h','quality','q','dpr','fit'])u.searchParams.delete(k);
+    for(const k of ['width','height','w','h','quality','q','dpr','fit','sw','sh','imwidth','imheight'])u.searchParams.delete(k);
     return u.href.replace(/\._[^/]+_\.(jpg|png|webp)/i,'.$1').replace(/il_\d+x\d*\./,'il_fullxfull.').replace(/_\d+x\d*(?=\.)/,'');
   };
   function group(entries){
     const options=[];
     for(const [raw,score] of entries){
       const url=absolute(raw);
-      if(!url||/\.(svg|mp4|m3u8|webm)(\?|$)|\b(?:spacer|placeholder|sprite|play-button|transparent|blank|loading)\b/i.test(url))continue;
-      options.push({url,score});
+      if(!url||/\/(?:null|undefined)$/i.test(new URL(url).pathname)||/(?:^|[_.\/-])(?:logo|badge|icon|banner|avatar|share|ratings?|stars?|swatch|loader)(?:[_.\/-]|$)/i.test(new URL(url).pathname)||/\.(svg|mp4|m3u8|webm)(\?|$)|\b(?:spacer|placeholder|sprite|play-button|transparent|blank|loading)\b/i.test(url))continue;
+      if(url.startsWith('https://')){
+        const host=new URL(url).hostname;
+        if(/(^|\.)media-amazon\.com$|(^|\.)ssl-images-amazon\.com$/.test(host)&&url.includes('._')){
+          options.push({url:url.replace(/\._[^/]+_\.(jpg|png|webp)/i,'.$1'),score:8800});
+        }
+        if(host.endsWith('.etsystatic.com'))options.push({url:url.replace(/il_\d+x\d*\./,'il_fullxfull.'),score:8700});
+        options.push({url,score});
+      }
     }
     if(!options.length)return;
     const ids=new Set(options.map(o=>identity(o.url)));
-    let item=groups.find(g=>g.some(o=>ids.has(identity(o.url))));
+    const matches=groups.filter(g=>g.some(o=>ids.has(identity(o.url))));
+    let item=matches.shift();
+    for(const prior of matches){
+      groups.splice(groups.indexOf(prior),1);
+      options.push(...prior);
+    }
     if(!item){if(groups.length>=100)return;groups.push(item=[])}
     for(const o of options){
       refs.add(o.url);
@@ -71,8 +89,8 @@ export function readImages(){
   // A thumbnail strip may be the only place exposing the other angles.
   for(const img of photos){
     if(img.closest(excluded)||/video|play icon|360°/i.test(img.alt))continue;
-    if(!refs.has(img.currentSrc||img.src)&&!img.closest(gallery)&&!primary?.contains(img)&&!img.matches('[itemprop="image"],[data-old-hires],[data-zoom-image]'))continue;
-    products.add(img);
+    if(!refs.has(img.currentSrc||img.src)&&!img.closest(gallery)&&!(/(^|\.)flipkart\.com$/.test(location.hostname)&&img.src.includes('flixcart.com/image/')&&img.closest('main, [class*="gallery" i], [class*="slider" i]'))&&!primary?.contains(img)&&!img.matches('[itemprop="image"],[data-old-hires],[data-zoom-image]'))continue;
+
     const entries=[];
     for(const attr of ['data-old-hires','data-zoom-image','data-zoom-src','data-large-image','data-full','data-original','data-src','data-lazy-src']){
       entries.push([img.getAttribute(attr),attr.includes('src')?2000:10000]);
@@ -80,11 +98,20 @@ export function readImages(){
     for(const link of [img.closest('[data-zoom-src]'),img.closest('[data-full-image]')]){
       if(link)entries.push([link.dataset.zoomSrc||link.dataset.fullImage,9500]);
     }
+    for(const key of ['data-image','data-full-image','data-src-zoom-image','data-image-zoom','data-large','data-zoom'])entries.push([img.getAttribute(key),7800]);
+    try{
+      const zoom=JSON.parse(img.dataset.lgimg);
+      entries.push([zoom.url,580]);
+      for(const pair of (zoom.srcset||'').split(',')){
+        const [url,w]=pair.trim().split(/\s+/);
+        entries.push([url,parseInt(w)||1]);
+      }
+    }catch{}
     const href=img.closest('a')?.href;
     if(/\.(jpe?g|png|webp|avif)(\?|$)/i.test(href))entries.push([href,9000]);
     for(const el of [img,...(img.closest('picture')?.querySelectorAll('source')||[])]){
       for(const src of [el.srcset,el.getAttribute('data-srcset')]){
-        for(const part of (src||'').split(/,\s*(?=https?:|\/)/)){
+        for(const part of (src||'').split(/,\s+|,(?=https?:|\/)/)){
           const [url,size]=part.trim().split(/\s+/);
           entries.push([url,(parseFloat(size)||1)*(size?.endsWith('x')?1000:1)]);
         }
@@ -97,11 +124,7 @@ export function readImages(){
   for(const el of all(gallery+', [style*="background"]')){
     if(el.closest(excluded)||!el.closest(gallery)&&!primary?.contains(el))continue;
     const url=getComputedStyle(el).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
-    if(url){products.add(el);group([[url,1500]])}
-  }
-  for(const video of document.querySelectorAll('video')){
-    const url=absolute(video.currentSrc);
-    if(url)refs.add(url);
+    if(url){group([[url,1500]])}
   }
   // Amazon embeds the chosen color's image array directly in page text.
   if(/(^|\.)amazon\.[a-z.]+$/i.test(location.hostname)){
@@ -114,81 +137,37 @@ export function readImages(){
       }catch{}
     }
   }
-  const galleryUrls=groups.map(g=>g.slice(0,5).map(o=>o.url));
-  function crop(el){
-    const r=el.getBoundingClientRect();
-    const x=Math.max(0,r.left),y=Math.max(0,r.top);
-    const w=Math.min(width,r.right)-x,h=Math.min(height,r.bottom)-y;
-    if(w<48||h<48||crops.length>=48||(el.checkVisibility && !el.checkVisibility({opacityProperty:true,visibilityProperty:true}))){
-      skipped++;
-      return;
-    }
-    const top=document.elementFromPoint(x+w/2,y+h/2);
-    if(!top||!(el.contains(top)||top.contains(el)||top.parentElement===el.parentElement)){
-      skipped++;
-      return;
-    }
-    crops.push({x,y,w,h,product:products.has(el)});
-  }
-  const list=photos.filter(i=>i.complete&&i.naturalWidth);
-  list.sort((a,b)=>Number(products.has(b))-Number(products.has(a))||b.naturalWidth*b.naturalHeight-a.naturalWidth*a.naturalHeight);
-  for(const img of list){
-    if(seen.has(img.currentSrc))continue;
-    const w=img.naturalWidth,h=img.naturalHeight;
-    if(w*h<=12000000&&images.length<100&&length<16000000){
-      try{
-        const canvas=document.createElement('canvas');
-        canvas.width=w;canvas.height=h;
-        canvas.getContext('2d').drawImage(img,0,0);
-        const data=canvas.toDataURL('image/png');
-        if(data.startsWith('data:image/png;base64,')&&length+data.length<=16000000){
-          length+=data.length;
-          images.push({data,w,h,product:products.has(img)});
-          seen.add(img.currentSrc);
-          continue;
-        }
-      }catch{/* The browser may restrict pixel access across origins. */}
-    }
-    crop(img);
-  }
-  // Some storefronts use a CSS background instead of an image element.
-  const candidates=new Set();
-  for(let x=28;x<width;x+=56)for(let y=28;y<height;y+=56){
-    let el=document.elementFromPoint(x,y);
-    for(let depth=0;el&&depth<4;depth++,el=el.parentElement)candidates.add(el);
-  }
-  for(const el of candidates){
-    if(el===document.body||el===document.documentElement||el.matches('img,video')||el.querySelector('img,video'))continue;
-    if(getComputedStyle(el).backgroundImage.includes('url('))crop(el);
-  }
-  return {galleryUrls,refs:[...refs],images,crops,skipped,width,height,left:scrollX,top:scrollY};
-}
 
-export function png(data,name){
-  return new File([Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))],name,{type:'image/png'});
-}
-
-export async function visibleCopies(tabId,result){
-  const active=async()=>{
-    const [tab]=await chrome.tabs.query({currentWindow:true,active:true});
-    return tab?.id===tabId ? tab : null;
+  if(broad){
+    for(const img of photos){
+      if(img.closest(excluded))continue;
+      const rect=img.getBoundingClientRect();
+      if(Math.max(rect.width,img.naturalWidth)<120&&!img.dataset.src&&!img.srcset)continue;
+      const variants=[[img.dataset.src,1000],[img.currentSrc,img.naturalWidth],[img.src,1]];
+      for(const item of img.srcset.split(/,\s+|,(?=https?:|\/)/)){
+        const [url,width]=item.trim().split(/\s+/);
+        variants.push([url,parseInt(width)||1]);
+      }
+      group(variants);
+    }
+    for(const el of all('[style*="background"]')){
+      if(el.closest(excluded)||el.getBoundingClientRect().width<120)continue;
+      const src=getComputedStyle(el).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
+      if(src)group([[src,1]]);
+    }
+  }
+  // Generic stores without schema or gallery classes. Limit guesses to large
+  // images near the product title, leaving recommendation sections out.
+  if(!groups.length){
+    const top=document.querySelector('h1')?.getBoundingClientRect().top||0;
+    for(const img of photos){
+      const box=img.getBoundingClientRect();
+      if(img.closest(excluded)||box.width<200||box.height<180||Math.abs(box.top-top)>1000)continue;
+      group([[img.currentSrc||img.src,1]]);
+    }
+  }
+  return {
+    title:(title||current?.name||document.title||'Product').slice(0,120),
+    groups:groups.map(group=>group.slice(0,6).map(x=>x.url))
   };
-  const source=await active();
-  if(!source)return [];
-  const data=await chrome.tabs.captureVisibleTab(source.windowId,{format:'png'});
-  if(!await active())return [];
-  const [{result:view}]=await chrome.scripting.executeScript({target:{tabId},func:()=>[innerWidth,innerHeight,scrollX,scrollY]});
-  if(view.join()!==[result.width,result.height,result.left,result.top].join())return [];
-  const frame=await createImageBitmap(png(data,'screen.png'));
-  try{
-    const files=[];
-    const sx=frame.width/result.width,sy=frame.height/result.height;
-    for(const {x,y,w,h,product} of result.crops){
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.round(w*sx);canvas.height=Math.round(h*sy);
-      canvas.getContext('2d').drawImage(frame,x*sx,y*sy,w*sx,h*sy,0,0,canvas.width,canvas.height);
-      files.push(png(canvas.toDataURL(),(product?'gallery-crop-':'crop-')+(files.length+1)+'-'+canvas.width+'x'+canvas.height+'.png'));
-    }
-    return files;
-  }finally{frame.close()}
 }
