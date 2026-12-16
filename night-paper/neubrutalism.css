@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;width:352px;color:#000;background:#fffbea;font:750 15px system-ui}
+header,section{background:#ffd60a}
+header{display:flex;gap:12px;align-items:center;border-bottom:3px solid;font-size:28px;font-weight:950;letter-spacing:-1px;padding:8px 16px}
+main{padding:16px 20px 20px;display:grid;gap:12px}
+label,#hours:not([hidden]){display:flex;align-items:center;gap:8px;min-height:36px}
+#hours label{flex-direction:column;align-items:start}
+#hours{justify-content:space-between}
+section,button,select,input[type=time]{color:black;background:white;border:3px solid;border-radius:3px;font:inherit;box-shadow:4px 4px black;padding:6px 8px;min-height:38px}
+section{padding:12px;background:#ffd60a;display:grid;gap:8px;overflow-wrap:anywhere;min-width:0}
+#host{font-size:18px;line-height:1.1}
+#status{font-size:13px;padding-top:4px}
+select{margin-left:auto;width:182px}
+#site{width:100%}
+button,select,input{cursor:pointer}
+input{accent-color:black}
+input[type=range]{margin-left:auto;width:144px;height:36px}
+input[type=checkbox]{width:24px;height:24px}
+output{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+button{background:#ff6b9d}
+button:hover{transform:translate(-2px,-2px);box-shadow:6px 6px black}
+button:active{transform:translate(4px,4px);box-shadow:none}
+:focus-visible{outline:3px solid;outline-offset:4px}
+main:has(#hours:not([hidden])){gap:6px;padding-top:8px;padding-bottom:12px}
+#hours label{gap:2px}
+#hours input{width:145px}

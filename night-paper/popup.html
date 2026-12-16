@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Night Paper</title>
+<link rel="stylesheet" href="neubrutalism.css">
+<header><img src="48.png" alt="">Night Paper</header>
+<main>
+<label>Dark mode<select id="mode"><option value="on">Always on</option><option value="off">Off</option><option value="system">Follow device</option><option value="timer">Schedule</option></select></label>
+<div id="hours" hidden><label>Start<input id="from" type="time" required></label><label>End<input id="until" type="time" required></label></div>
+<section><b id="host">This website</b>
+<select id="site" aria-label="Site override"><option value="">Use global setting</option><option value="on">Always dark here</option><option value="off">Leave unchanged</option></select>
+<div role="status" id="status"></div></section>
+<label>Palette<select id="palette"><option value="ink">Midnight</option><option value="coal">Pure black</option><option value="tea">Warm paper</option></select></label>
+<label>Brightness<input id="brightness" type="range" min="70" max="120"><output for="brightness"></output></label>
+<label>Contrast<input id="contrast" type="range" min="80" max="130"><output for="contrast"></output></label>
+<label>Warmth<input id="warmth" type="range" min="0" max="80"><output for="warmth"></output></label>
+<label><input type="checkbox" id="skip">Keep existing dark themes</label>
+<button id="reset">Reset global settings</button>
+</main><script src="settings.js"></script><script src="popup.js"></script></html>

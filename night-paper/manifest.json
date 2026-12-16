@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Night Paper",
+  "short_name": "Night Paper",
+  "version": "1.0.0",
+  "description": "Darken light websites with local themes, site controls and an optional schedule. No account or server.",
+  "permissions": ["storage","activeTab"],
+  "action": {"default_title":"Night Paper","default_popup":"popup.html"},
+  "icons": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
+  "content_scripts": [{"matches":["https://*/*","http://*/*"],"js":["settings.js","theme.js"],"run_at":"document_start"}],
+  "content_security_policy": {"extension_pages":"default-src 'self'; connect-src 'none'; object-src 'none'"}
+}
