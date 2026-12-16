@@ -30,3 +30,7 @@ strong{margin-right:auto}
 .popup p:empty{display:none}
 #status{overflow-wrap:anywhere}
 .card small{display:block;letter-spacing:0;padding:6px 0}
+details{margin-top:24px;border:3px solid;padding:16px;box-shadow:4px 4px;background:white}
+summary{cursor:pointer;font-weight:850}
+textarea{width:100%;height:140px;border:3px solid;display:block;margin:16px 0}
+#archive{background:#ff6b9d}

@@ -1,4 +1,4 @@
-# Media Crate 1.1.0
+# Media Crate 2.0.0
 
 Independent MIT-licensed Chrome extension. The source files in this folder are the complete application. No build step, third-party libraries, accounts, analytics or backend.
 
@@ -6,7 +6,7 @@ Independent MIT-licensed Chrome extension. The source files in this folder are t
 
 1. Extract the ZIP. In chrome://extensions enable Developer mode and choose Load unpacked. Select the media-crate folder containing manifest.json.
 2. Click the toolbar icon on a page you have permission to use. Keep the product visible and choose Scan product images. Wait for the results tab. For a new angle, change the product view and repeat from the toolbar. Open files only skips scanning. You can also drag files into the tab.
-3. Filter by name or type. All added items start selected. To save only matches, click Deselect all and then Select visible. Check the total, choose a prefix and click Save ZIP.
+3. Filter by name or type. All added items start selected. To save only matches, click Deselect all and then Select only visible. Check the total, choose a prefix and click Save ZIP.
 4. Clear crate or close the tab to discard the in-memory collection. Saved archives remain on disk.
 
 ## Privacy and limits
@@ -23,3 +23,13 @@ A scan accepts up to 100 images, 12 megapixels each and 16 million total data UR
 - Export, unzip and compare the originals. Clear the collection and check that saving is disabled.
 
 Local Chromium tests covered two origins, a CSS background, a readable image, filtering and ZIP export with simulated browser extension APIs. Live store pages and toolbar activation still need manual verification.
+
+## Product galleries in 2.0
+
+Choose Gallery picks and Select only visible to export just the matches. The scanner looks for gallery regions, structured product data, zoom attributes and responsive sources. These are heuristics. The product links panel can list URLs for additional photos and video sources, including variants that have no preview. The extension never follows these URLs. Keep exported text private because URLs may include temporary access tokens.
+
+For original files from another image host, save the loaded page in Chrome as Webpage, Single File if available. Choose Import saved page and select the .mhtml file. Only supported base64 media already embedded in the archive is read. No HTML runs. Archives can contain private page data, logos and unrelated media. Limit 128 MiB per archive and 500 supported parts. If single-file saving is unavailable, save as Webpage, Complete and import the companion folder. Browser page saving may independently request resources.
+
+Keep formats preserves imported bytes. Images to JPEG flattens transparency against white and saves a still frame of animations. Videos keep their original format. Live video streams and remote files are never downloaded. The extension itself works locally without a backend or accounts.
+
+Tested with a Chromium-generated MHTML containing two source origins. Both exported files matched the embedded originals byte for byte. Gallery filtering, high-resolution URL listing and JPEG ZIP export passed local tests with simulated extension APIs. Marketplace layouts can change and were not verified live.

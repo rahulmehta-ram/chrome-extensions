@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Media Crate",
   "short_name": "Media Crate",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Pack readable page images and local product photos and videos into a ZIP on your device. No account or server.",
   "permissions": ["activeTab","scripting"],
   "action": {"default_popup":"launch.html","default_title":"Open Media Crate"},

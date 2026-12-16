@@ -1,10 +1,11 @@
+import {unpack,jpeg} from './archive.js';
 import {readImages,visibleCopies,png} from './scan.js';
 import {pack} from './zip.js';
 const $=id=>document.getElementById(id);
 const items=new Map();
 const report=text=>$('status').textContent=text;
 let busy=false;
-const visible=()=>[...items.values()].filter(x=>x.type.startsWith($('kind').value)&&x.file.name.toLowerCase().includes($('search').value.toLowerCase()));
+const visible=()=>[...items.values()].filter(x=>(x.type.startsWith($('kind').value)||x.origin===$('kind').value)&&x.file.name.toLowerCase().includes($('search').value.toLowerCase()));
 const chosen=()=>[...items.values()].filter(x=>x.selected);
 function count(){
   const selected=chosen();
@@ -37,7 +38,7 @@ async function run(task){
   try{await task()}catch{report('Could not finish. Try fewer files or a smaller selection.')}
   finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);render()}
 }
-async function add(files,extra=''){
+async function add(files,extra='',origin='local'){
   report('Checking files locally…');
   let bytes=[...items.values()].reduce((s,x)=>s+x.file.size,0), added=0, duplicates=0;
   for(const file of files){
@@ -45,7 +46,8 @@ async function add(files,extra=''){
     const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('.');
     if(items.has(key)){duplicates++;continue}
     const type=/\.(mp4|webm|mov|m4v)$/i.test(file.name)?'video':'image';
-    items.set(key,{file,type,url:URL.createObjectURL(file),selected:true});
+    const group=origin==='page'&&file.name.startsWith('gallery-')?'gallery':origin;
+    items.set(key,{file,type,origin:group,url:URL.createObjectURL(file),selected:true});
     added++;bytes+=file.size;
   }
   $('kind').value=$('search').value='';
@@ -56,11 +58,15 @@ async function scan(initial){
   report('Reading loaded images…');
   try{
     const [{result}]=await chrome.scripting.executeScript({target:{tabId:source},func:readImages});
-    const files=result.images.map(({data,w,h},i)=>png(data,'page-'+(i+1)+'-'+w+'x'+h+'.png'));
+    $('links').value=result.refs.join('\n');
+    $('sources').hidden=!result.refs.length;
+    $('refcount').textContent=result.refs.length+' product media links · view offline list';
+    const files=result.images.map(({data,w,h,product},i)=>png(data,(product?'gallery-page-':'page-')+(i+1)+'-'+w+'x'+h+'.png'));
     const crops=initial&&result.crops.length?await visibleCopies(source,result).catch(()=>[]):[];
     const missed=result.skipped+result.crops.length-crops.length;
     const tip=missed||!files.length&&!crops.length?' Scroll to the product, keep it visible and scan again from the toolbar.':'';
-    await add([...crops,...files],crops.length+' screen crops · '+files.length+' readable images · '+missed+' skipped.'+tip);
+    const media=[...crops,...files].sort((a,b)=>Number(b.name.startsWith('gallery-'))-Number(a.name.startsWith('gallery-')));
+    await add(media,crops.length+' screen crops · '+files.length+' readable images · '+missed+' skipped.'+tip,'page');
   }catch{report('Cannot read this tab. Refresh the product page and open Media Crate from its toolbar icon.')}
 }
 $('scan').onclick=()=>run(()=>scan(false));
@@ -72,12 +78,21 @@ for(const [button,input] of [['files','picker'],['folder','directory']]){
 window.ondragover=e=>e.preventDefault();
 window.ondrop=e=>{e.preventDefault();const files=Array.from(e.dataTransfer.files);if(files.length)run(()=>add(files))};
 $('kind').onchange=$('search').oninput=render;
-$('all').onclick=()=>{visible().forEach(x=>x.selected=true);render()};
+$('all').onclick=()=>{const set=new Set(visible());items.forEach(x=>x.selected=set.has(x));render()};
 $('none').onclick=()=>{items.forEach(x=>x.selected=false);render()};
-$('clear').onclick=()=>{items.forEach(x=>URL.revokeObjectURL(x.url));items.clear();report('Crate cleared. Original files are unchanged.');render()};
+$('clear').onclick=()=>{items.forEach(x=>URL.revokeObjectURL(x.url));items.clear();$('links').value='';$('sources').hidden=true;report('Crate cleared. Original files are unchanged.');render()};
 $('save').onclick=()=>run(async()=>{
   const prefix=$('prefix').value.replace(/[^a-z0-9_-]+/gi,'-').slice(0,48)||'product';
-  const files=chosen().map(x=>x.file);
+  const files=[];
+  const convert=$('format').value==='jpeg';
+  const selection=chosen();
+  let size=0;
+  for(const item of selection){
+    const file=convert&&item.type==='image'?await jpeg(item.file):item.file;
+    size+=file.size;
+    if(size>256*1048576){report('Export exceeds 256 MB. Select fewer items.');return}
+    files.push(file);
+  }
   report('Packing '+files.length+' files…');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(await pack(files,prefix));
@@ -95,3 +110,24 @@ if(source && !performance.getEntriesByType('navigation').some(n=>n.type==='reloa
     if(me && active?.id===source)await chrome.tabs.update(me.id,{active:true});
   });
 }
+
+$('archive').onclick=()=>$('mhtml').click();
+$('mhtml').onchange=()=>{
+  const [file]=$('mhtml').files;
+  $('mhtml').value='';
+  if(file)run(async()=>{
+    report('Reading saved media locally…');
+    try{
+      const files=await unpack(file);
+      if(files.length)await add(files,'Only embedded files are available.','archive');
+      else report('No supported embedded media found. Try saving after the photos load.');
+    }catch(error){report(error.message)}
+  });
+};
+$('list').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='product-links.txt';
+  a.href=URL.createObjectURL(new Blob([$('links').value],{type:'text/plain'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
