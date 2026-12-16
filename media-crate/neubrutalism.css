@@ -23,3 +23,10 @@ button:disabled{background:#ddd;cursor:default}
 footer{position:sticky;bottom:12px;padding:16px}
 strong{margin-right:auto}
 #prefix{width:160px}
+.popup{width:320px}
+.popup main{padding:20px 4px}
+.popup button{width:100%}
+#local{background:#ff6b9d}
+.popup p:empty{display:none}
+#status{overflow-wrap:anywhere}
+.card small{display:block;letter-spacing:0;padding:6px 0}

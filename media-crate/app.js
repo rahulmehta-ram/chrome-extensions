@@ -1,3 +1,4 @@
+import {readImages,visibleCopies,png} from './scan.js';
 import {pack} from './zip.js';
 const $=id=>document.getElementById(id);
 const items=new Map();
@@ -50,35 +51,20 @@ async function add(files,extra=''){
   $('kind').value=$('search').value='';
   report(added+' added · '+duplicates+' duplicates · '+(files.length-added-duplicates)+' unsupported or over limit (500 files, 256 MB). '+extra);
 }
-// Runs in Chrome's isolated world. Never resolve or request a page URL.
-function readImages(){
-  const images=[], seen=new Set();
-  let length=0, skipped=0;
-  for(const img of document.images){
-    if(!img.complete||!img.naturalWidth||seen.has(img.currentSrc))continue;
-    seen.add(img.currentSrc);
-    const w=img.naturalWidth,h=img.naturalHeight;
-    if(w*h>12000000||images.length>=100||length>=16000000){skipped++;continue}
-    try{
-      const canvas=document.createElement('canvas');
-      canvas.width=w;canvas.height=h;
-      canvas.getContext('2d').drawImage(img,0,0);
-      const data=canvas.toDataURL('image/png');
-      if(!data.startsWith('data:image/png;base64,')||length+data.length>16000000){skipped++;continue}
-      length+=data.length;
-      images.push(data);
-    }catch{skipped++}
-  }
-  return {images,skipped};
-}
-$('scan').onclick=()=>run(async()=>{
+const source=Number(location.hash.slice(1));
+async function scan(initial){
   report('Reading loaded images…');
   try{
-    const [{result}]=await chrome.scripting.executeScript({target:{tabId:Number(location.hash.slice(1))},func:readImages});
-    const files=result.images.map((data,i)=>new File([Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))],'page-'+(i+1)+'.png',{type:'image/png'}));
-    await add(files,result.skipped+' blocked or over scan limits. For other media, add local files.');
-  }catch{report('Page unavailable. Open the extension again from a normal webpage or add local files.')}
-});
+    const [{result}]=await chrome.scripting.executeScript({target:{tabId:source},func:readImages});
+    const files=result.images.map(({data,w,h},i)=>png(data,'page-'+(i+1)+'-'+w+'x'+h+'.png'));
+    const crops=initial&&result.crops.length?await visibleCopies(source,result).catch(()=>[]):[];
+    const missed=result.skipped+result.crops.length-crops.length;
+    const tip=missed||!files.length&&!crops.length?' Scroll to the product, keep it visible and scan again from the toolbar.':'';
+    await add([...crops,...files],crops.length+' screen crops · '+files.length+' readable images · '+missed+' skipped.'+tip);
+  }catch{report('Cannot read this tab. Refresh the product page and open Media Crate from its toolbar icon.')}
+}
+$('scan').onclick=()=>run(()=>scan(false));
+$('scan').hidden=!source;
 for(const [button,input] of [['files','picker'],['folder','directory']]){
   $(button).onclick=()=>$(input).click();
   $(input).onchange=()=>{const files=Array.from($(input).files);$(input).value='';run(()=>add(files))};
@@ -101,3 +87,11 @@ $('save').onclick=()=>run(async()=>{
   report('ZIP requested. Check your browser downloads.');
 });
 render();
+
+if(source && !performance.getEntriesByType('navigation').some(n=>n.type==='reload')){
+  run(()=>scan(true)).finally(async()=>{
+    const me=await chrome.tabs.getCurrent();
+    const [active]=await chrome.tabs.query({currentWindow:true,active:true});
+    if(me && active?.id===source)await chrome.tabs.update(me.id,{active:true});
+  });
+}

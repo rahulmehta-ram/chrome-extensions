@@ -2,11 +2,10 @@
   "manifest_version": 3,
   "name": "Media Crate",
   "short_name": "Media Crate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pack readable page images and local product photos and videos into a ZIP on your device. No account or server.",
   "permissions": ["activeTab","scripting"],
-  "background": {"service_worker":"launch.js"},
-  "action": {"default_title":"Open Media Crate"},
+  "action": {"default_popup":"launch.html","default_title":"Open Media Crate"},
   "icons": {"16":"16.png","32":"32.png","48":"48.png","128":"128.png"},
   "content_security_policy": {"extension_pages":"default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'"}
 }
