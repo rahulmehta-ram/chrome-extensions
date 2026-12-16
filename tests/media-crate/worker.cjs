@@ -1,0 +1,10 @@
+const assert=require('node:assert'),vm=require('node:vm'),fs=require('fs');
+let listener,created=0,download,context=false;
+const base='chrome-extension://test/';
+const chrome={runtime:{id:'test',getURL:p=>base+p,getContexts:async()=>context?[{}]:[],onMessage:{addListener:f=>listener=f}},offscreen:{createDocument:async()=>{created++;context=true}},downloads:{download:async data=>{download=data;return 44},search:async()=>[{state:'complete'}]},action:{setBadgeText(){},setTitle(){}}};
+vm.runInNewContext(fs.readFileSync('worker.js','utf8'),{chrome});
+const send=(type,params={})=>new Promise(resolve=>listener({target:'worker',type,...params},{id:'test',url:base+'runner.html'},resolve));
+(async()=>{await Promise.all([send('prepare'),send('prepare')]);assert.equal(created,1);
+assert((await send('save',{url:'https://other.example/image.jpg'})).error);assert(!download);
+assert.equal((await send('save',{url:'blob:'+base+'file',filename:'Bag-photos.zip'})).value,44);
+assert.equal(download.filename,'Bag-photos.zip');assert.equal((await send('check',{id:44})).value,'complete');console.log('Worker lifecycle and ZIP origin validation passed')})();

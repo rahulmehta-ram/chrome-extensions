@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>Media Crate</title>
 <link rel="stylesheet" href="neubrutalism.css">
-<header><img src="32.png" alt="">Media Crate <small>3.0</small></header>
+<header><img src="32.png" alt="">Media Crate <small>4.0</small></header>
 <main>
 <h1 id="title">Finding product photos…</h1>
 <p id="hosts"></p>
 <button id="download" disabled>Download all photos</button>
 <div class="row"><button id="preview" disabled>Preview &amp; select</button><button id="retry">Rescan</button></div>
 <p role="status" id="status">Checking the open page…</p>
+<div id="job" aria-live="polite"></div>
 <section id="grid"></section>
 <button id="more">Missing photos? Scan more images</button>
 <details><summary>Local files &amp; ZIP settings</summary>

@@ -29,3 +29,4 @@ summary{cursor:pointer}
 label,#pack{margin-top:12px}
 #prefix{width:160px}
 #more{font-size:13px;background:#fffbea;margin-top:4px}
+#job:not(:empty){background:#ffd60a;border:3px solid;padding:8px;overflow-wrap:anywhere;margin:12px 0}
