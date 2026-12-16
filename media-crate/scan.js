@@ -4,44 +4,117 @@ export function readImages(){
   let length=0, skipped=0;
   const width=innerWidth,height=innerHeight;
   // Favor product regions over navigation, tracking pixels and recommendations.
-  const products=new Set();
-  const refs=new Set();
-  function remember(raw){
-    if(!raw||typeof raw!=='string'||raw.length>4096||refs.size>=400)return;
+  const products=new Set(), refs=new Set(), groups=[];
+  const excluded='header,footer,nav,[class*="recommend" i],[id*="recommend" i],[class*="related" i],[class*="similar" i],[class*="review" i],[class*="sponsor" i],[class*="advert" i],[class*="swatch" i],[class*="product-card" i],[class*="productcard" i],[class*="recently" i],[class*="cross-sell" i],[class*="upsell" i],[data-testid*="recommend" i]';
+  const gallery='#imageBlock,#altImages,#main-image-container,#landingImage,#imgTagWrapperId,[class*="product-gallery" i],[class*="product__media" i],[class*="product-media" i],[class*="image-grid" i],[class*="product-image" i],[class*="listing-image" i],[data-testid*="listing-image" i],[data-testid*="product-image" i],[id*="product-gallery" i],media-gallery,[data-product-media],.productView-images,[id*="imagegallery" i]';
+  function absolute(raw){
+    if(typeof raw!=='string'||!raw.trim()||raw.length>4096)return;
     try{
       const url=new URL(raw,document.baseURI);
       if(/^https?:$/.test(url.protocol)&&!url.username&&!url.password){
-        url.hash='';
-        refs.add(url.href);
+        url.hash='';return url.href;
       }
     }catch{}
   }
-  function product(data){
-    if(!data||typeof data!=='object')return;
-    if(Array.isArray(data)){data.forEach(product);return}
-    if(data['@graph'])product(data['@graph']);
-    if([data['@type']].flat().includes('Product')){
-      for(const img of [data.image].flat())remember(img?.contentUrl||img?.url||img);
-      for(const clip of [data.video].flat())remember(clip?.contentUrl);
+  const identity=raw=>{
+    const u=new URL(raw);
+    for(const k of ['width','height','w','h','quality','q','dpr','fit'])u.searchParams.delete(k);
+    return u.href.replace(/\._[^/]+_\.(jpg|png|webp)/i,'.$1').replace(/il_\d+x\d*\./,'il_fullxfull.').replace(/_\d+x\d*(?=\.)/,'');
+  };
+  function group(entries){
+    const options=[];
+    for(const [raw,score] of entries){
+      const url=absolute(raw);
+      if(!url||/\.(svg|mp4|m3u8|webm)(\?|$)|\b(?:spacer|placeholder|sprite|play-button|transparent|blank|loading)\b/i.test(url))continue;
+      options.push({url,score});
+    }
+    if(!options.length)return;
+    const ids=new Set(options.map(o=>identity(o.url)));
+    let item=groups.find(g=>g.some(o=>ids.has(identity(o.url))));
+    if(!item){if(groups.length>=100)return;groups.push(item=[])}
+    for(const o of options){
+      refs.add(o.url);
+      const old=item.find(entry=>entry.url===o.url);
+      if(old)old.score=Math.max(old.score,o.score);
+      else item.push(o);
+    }
+    item.sort((a,b)=>b.score-a.score);
+  }
+  const trees=[document];
+  for(const tree of trees){
+    if(trees.length>=100)break;
+    for(const el of tree.querySelectorAll('*')){
+      if(el.shadowRoot&&trees.length<100)trees.push(el.shadowRoot);
     }
   }
-  for(const script of document.querySelectorAll('script[type="application/ld+json"]')){
-    if(script.textContent.length<1000000)try{product(JSON.parse(script.textContent))}catch{}
+  const all=selector=>trees.flatMap(tree=>Array.from(tree.querySelectorAll(selector)));
+  const photos=all('img');
+  const schema=[];
+  function walk(node){
+    if(!node||typeof node!=='object')return;
+    if(Array.isArray(node)){node.forEach(walk);return}
+    if(['Product','ProductGroup'].some(t=>[node['@type']].flat().includes(t)))schema.push(node);
+    for(const k of ['@graph','mainEntity'])if(node[k])walk(node[k]);
   }
-  for(const tag of document.querySelectorAll('meta[property="og:image"],meta[property="og:video"]'))remember(tag.content);
-  const gallery='[id*="gallery" i],[class*="gallery" i],[class*="carousel" i],[class*="product-image" i],[class*="image-grid" i],[id*="imageblock" i],[id*="altimages" i],[itemprop="image"],[data-testid*="listing-image" i]';
-  for(const img of document.images){
-    if(!refs.has(img.currentSrc)&&!img.closest(gallery)&&!img.hasAttribute('data-old-hires')&&!img.hasAttribute('data-zoom-image'))continue;
+  for(const script of document.querySelectorAll('script[type="application/ld+json"]')){
+    if(script.textContent.length<2000000)try{walk(JSON.parse(script.textContent))}catch{}
+  }
+  const canonical=absolute(document.querySelector('link[rel=canonical]')?.href)||location.href;
+  const path=url=>url?.split(/[?#]/)[0].replace(/\/$/,'');
+  const title=document.querySelector('h1')?.innerText.trim();
+  const current=schema.find(p=>path(absolute(p.url||p['@id']))===path(canonical))||
+    schema.find(p=>p.name&&p.name===title)||(schema.length===1?schema[0]:null);
+  for(const img of [current?.image].flat())group([[img?.contentUrl||img?.url||img,4500]]);
+  for(const tag of document.querySelectorAll('meta[property="og:image"]'))group([[tag.content,1400]]);
+  const roots=[...all('[class*="gallery" i],[class*="carousel" i],[id*="gallery" i],[class*="slider" i]')].filter(x=>!x.closest(excluded)&&x.querySelector('img'));
+  const primary=roots.find(x=>x.querySelector(gallery)||[...x.querySelectorAll('img')].some(i=>refs.has(i.currentSrc||i.src)))||roots.find(x=>/gallery/i.test(x.className+' '+x.id))||(groups.length?null:roots[0]);
+  // A thumbnail strip may be the only place exposing the other angles.
+  for(const img of photos){
+    if(img.closest(excluded)||/video|play icon|360°/i.test(img.alt))continue;
+    if(!refs.has(img.currentSrc||img.src)&&!img.closest(gallery)&&!primary?.contains(img)&&!img.matches('[itemprop="image"],[data-old-hires],[data-zoom-image]'))continue;
     products.add(img);
-    for(const key of ['data-old-hires','data-zoom-image','data-src','src'])remember(img.getAttribute(key));
-    remember(img.currentSrc);
-    for(const candidate of img.srcset.split(/,\s+/))remember(candidate.trim().split(/\s+/)[0]);
-    try{Object.keys(JSON.parse(img.getAttribute('data-a-dynamic-image')||'{}')).forEach(remember)}catch{}
+    const entries=[];
+    for(const attr of ['data-old-hires','data-zoom-image','data-zoom-src','data-large-image','data-full','data-original','data-src','data-lazy-src']){
+      entries.push([img.getAttribute(attr),attr.includes('src')?2000:10000]);
+    }
+    for(const link of [img.closest('[data-zoom-src]'),img.closest('[data-full-image]')]){
+      if(link)entries.push([link.dataset.zoomSrc||link.dataset.fullImage,9500]);
+    }
+    const href=img.closest('a')?.href;
+    if(/\.(jpe?g|png|webp|avif)(\?|$)/i.test(href))entries.push([href,9000]);
+    for(const el of [img,...(img.closest('picture')?.querySelectorAll('source')||[])]){
+      for(const src of [el.srcset,el.getAttribute('data-srcset')]){
+        for(const part of (src||'').split(/,\s*(?=https?:|\/)/)){
+          const [url,size]=part.trim().split(/\s+/);
+          entries.push([url,(parseFloat(size)||1)*(size?.endsWith('x')?1000:1)]);
+        }
+      }
+    }
+    try{for(const [url,size] of Object.entries(JSON.parse(img.dataset.aDynamicImage)))entries.push([url,Number(size[0])||1])}catch{}
+    entries.push([img.currentSrc,img.naturalWidth||1],[img.getAttribute('src'),1]);
+    group(entries);
+  }
+  for(const el of all(gallery+', [style*="background"]')){
+    if(el.closest(excluded)||!el.closest(gallery)&&!primary?.contains(el))continue;
+    const url=getComputedStyle(el).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
+    if(url){products.add(el);group([[url,1500]])}
   }
   for(const video of document.querySelectorAll('video')){
-    remember(video.currentSrc);remember(video.poster);
-    video.querySelectorAll('source').forEach(el=>remember(el.src));
+    const url=absolute(video.currentSrc);
+    if(url)refs.add(url);
   }
+  // Amazon embeds the chosen color's image array directly in page text.
+  if(/(^|\.)amazon\.[a-z.]+$/i.test(location.hostname)){
+    for(const el of document.scripts){
+      const text=el.textContent;
+      if(text.length>2500000||!text.includes('colorImages'))continue;
+      const encoded=text.match(/["']colorImages["']\s*:\s*\{\s*["']initial["']\s*:\s*(\[[\s\S]*?\])\s*[,}]/);
+      if(encoded)try{
+        for(const angle of JSON.parse(encoded[1]))group([[angle.hiRes,12000],[angle.large,3000],[angle.thumb,100]]);
+      }catch{}
+    }
+  }
+  const galleryUrls=groups.map(g=>g.slice(0,5).map(o=>o.url));
   function crop(el){
     const r=el.getBoundingClientRect();
     const x=Math.max(0,r.left),y=Math.max(0,r.top);
@@ -55,9 +128,9 @@ export function readImages(){
       skipped++;
       return;
     }
-    crops.push({x,y,w,h,product:products.has(el)||!!el.closest(gallery)});
+    crops.push({x,y,w,h,product:products.has(el)});
   }
-  const list=Array.from(document.images).filter(i=>i.complete&&i.naturalWidth);
+  const list=photos.filter(i=>i.complete&&i.naturalWidth);
   list.sort((a,b)=>Number(products.has(b))-Number(products.has(a))||b.naturalWidth*b.naturalHeight-a.naturalWidth*a.naturalHeight);
   for(const img of list){
     if(seen.has(img.currentSrc))continue;
@@ -88,7 +161,7 @@ export function readImages(){
     if(el===document.body||el===document.documentElement||el.matches('img,video')||el.querySelector('img,video'))continue;
     if(getComputedStyle(el).backgroundImage.includes('url('))crop(el);
   }
-  return {refs:[...refs],images,crops,skipped,width,height,left:scrollX,top:scrollY};
+  return {galleryUrls,refs:[...refs],images,crops,skipped,width,height,left:scrollX,top:scrollY};
 }
 
 export function png(data,name){

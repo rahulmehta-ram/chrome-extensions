@@ -1,16 +1,22 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Media Crate</title><link rel="stylesheet" href="neubrutalism.css">
 <header><img src="48.png" alt="">Media Crate <small>LOCAL ONLY</small></header>
-<main><h1>Collect product media</h1>
+<main><h1>Product photos</h1>
+<section id="direct" hidden>
+<button id="productZip">Download product ZIP</button>
+<p id="hosts"></p>
+All detected gallery photos, best available sizes. Chrome will ask for site access when needed. The selection below only controls the local ZIP.
+</section>
+<h2>Local copies</h2>
 <p>Need original files? Save the product page in Chrome as Webpage, Single File, then import the .mhtml here.</p>
 <div><button id="scan">Rescan loaded images</button><button id="archive">Import saved page</button><button id="files">Add files</button><button id="folder">Add folder</button></div>
 <input hidden type="file" id="mhtml" accept=".mhtml,.mht">
 <details id="sources" hidden><summary id="refcount"></summary><p>Only links found on the page. No files fetched. Links can contain private tokens. Review before sharing.</p><textarea readonly aria-label="Product media links" id="links"></textarea><button id="list">Save links as text</button></details>
 <input hidden multiple type="file" id="picker" accept="image/*,video/*"><input hidden multiple type="file" webkitdirectory id="directory">
 <p role="status" id="status">Open the extension from a product page to scan it.</p>
-<div><select id="kind" aria-label="Media type"><option value="">All media</option><option value="gallery">Gallery picks</option><option value="archive">Saved page</option><option value="image">Images</option><option value="video">Videos</option></select>
+<div><select id="kind" aria-label="Media type"><option value="">All media</option><option value="gallery">Current product</option><option value="archive">Saved page</option><option value="image">Images</option><option value="video">Videos</option></select>
 <input id="search" type="search" placeholder="Filter by filename" aria-label="Filter by filename">
 <button id="all">Select only visible</button><button id="none">Deselect all</button><button id="clear">Clear crate</button></div>
 <section id="grid"></section>
-<footer><strong id="count"></strong><label>File prefix <input id="prefix" maxlength="48" value="product"></label><select id="format" aria-label="Export format"><option value="original">Keep formats</option><option value="jpeg">Images to JPEG</option></select><button id="save" disabled>Save ZIP ↓</button></footer>
+<footer><strong id="count"></strong><label>File prefix <input id="prefix" maxlength="48" value="product"></label><select id="format" aria-label="Export format"><option value="original">Keep formats</option><option value="jpeg">Images to JPEG</option></select><button id="save" disabled>Save local ZIP ↓</button></footer>
 </main><script type="module" src="app.js"></script></html>

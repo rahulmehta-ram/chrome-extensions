@@ -1,3 +1,4 @@
+import {setupGallery} from './direct.js';
 import {unpack,jpeg} from './archive.js';
 import {readImages,visibleCopies,png} from './scan.js';
 import {pack} from './zip.js';
@@ -58,6 +59,7 @@ async function scan(initial){
   report('Reading loaded images…');
   try{
     const [{result}]=await chrome.scripting.executeScript({target:{tabId:source},func:readImages});
+    setupGallery(result.galleryUrls,report);
     $('links').value=result.refs.join('\n');
     $('sources').hidden=!result.refs.length;
     $('refcount').textContent=result.refs.length+' product media links · view offline list';
@@ -67,6 +69,10 @@ async function scan(initial){
     const tip=missed||!files.length&&!crops.length?' Scroll to the product, keep it visible and scan again from the toolbar.':'';
     const media=[...crops,...files].sort((a,b)=>Number(b.name.startsWith('gallery-'))-Number(a.name.startsWith('gallery-')));
     await add(media,crops.length+' screen crops · '+files.length+' readable images · '+missed+' skipped.'+tip,'page');
+    const picks=[...items.values()].filter(x=>x.origin==='gallery');
+    for(const item of items.values())item.selected=item.origin==='gallery';
+    $('kind').value=picks.length?'gallery':'';
+    if(!picks.length)report(result.galleryUrls.length?'Use Download product ZIP above for gallery sources. No local copies selected.':'No product gallery identified. Select photos manually from the page below.');
   }catch{report('Cannot read this tab. Refresh the product page and open Media Crate from its toolbar icon.')}
 }
 $('scan').onclick=()=>run(()=>scan(false));
@@ -80,7 +86,7 @@ window.ondrop=e=>{e.preventDefault();const files=Array.from(e.dataTransfer.files
 $('kind').onchange=$('search').oninput=render;
 $('all').onclick=()=>{const set=new Set(visible());items.forEach(x=>x.selected=set.has(x));render()};
 $('none').onclick=()=>{items.forEach(x=>x.selected=false);render()};
-$('clear').onclick=()=>{items.forEach(x=>URL.revokeObjectURL(x.url));items.clear();$('links').value='';$('sources').hidden=true;report('Crate cleared. Original files are unchanged.');render()};
+$('clear').onclick=()=>{items.forEach(x=>URL.revokeObjectURL(x.url));items.clear();setupGallery([],report);$('links').value='';$('sources').hidden=true;report('Crate cleared. Original files are unchanged.');render()};
 $('save').onclick=()=>run(async()=>{
   const prefix=$('prefix').value.replace(/[^a-z0-9_-]+/gi,'-').slice(0,48)||'product';
   const files=[];
